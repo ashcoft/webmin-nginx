@@ -10,10 +10,10 @@ workflows:
       branch_patterns:
         - pattern: master
           include: true
-          source: true
+          source: false
       cancel_previous_builds: true
     scripts:
-      - name: Syntax check Perl modules
+      - name: Perl syntax check
         script: |
           set -e
-          find nginx -name '*.pl' -o -name '*.pm' | while read -r f; do perl -c "$f"; done
+          sh tools/check-perl.sh
