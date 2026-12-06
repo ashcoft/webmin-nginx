@@ -9,3 +9,5 @@ The module is plain Perl; the repository uses Nx to run the syntax check:
 npm install
 npm run build
 ```
+
+The check script is POSIX (`sh`), so on Windows run it from WSL or Git Bash.

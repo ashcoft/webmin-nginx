@@ -11,5 +11,8 @@
   },
   "overrides": {
     "minimatch": "^11.0.10"
+  },
+  "engines": {
+    "node": "^20.18.1 || >=22"
   }
 }
