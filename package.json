@@ -1,0 +1,15 @@
+{
+  "name": "webmin-nginx",
+  "version": "0.0.0",
+  "private": true,
+  "description": "NginX module for Webmin",
+  "scripts": {
+    "build": "nx run webmin-nginx:build"
+  },
+  "devDependencies": {
+    "nx": "24.1.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
+  }
+}
