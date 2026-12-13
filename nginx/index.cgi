@@ -79,22 +79,53 @@ print ui_tabs_start_tab('mode', 'existing');
   print &ui_select("action", "",
     [ ['_none', $text{'opt_select'}], ['enable', $text{'opt_enable'}], ['disable', $text{'opt_disable'}], ['delete', $text{'opt_delete'}] ]);
   print &ui_form_end([ [ "submit", $text{'btn_submit'} ] ]);
-  # The delete action is destructive and the form itself is submitted by the
-  # theme's own click handler, so ask for confirmation in the capture phase.
-  print <<"EOF";
+  # The delete action is destructive and the form is submitted by the theme's
+  # own click handler. The message travels in a data attribute so a translation
+  # can never break out of the inline script.
+  print '<div id="nginx-confirm-delete" hidden data-message="'.
+        &html_escape($text{'confirm_delete'}).'"></div>';
+  print <<'EOF';
 <script type="text/javascript">
 (function () {
   var form = document.querySelector('form[action="update_server.cgi"]');
   if (!form) return;
-  form.addEventListener('submit', function (event) {
+  var holder = document.getElementById('nginx-confirm-delete');
+  var message = holder ? holder.getAttribute('data-message') :
+    'Delete the selected virtual servers?';
+  var confirmed = false;
+
+  function isDelete() {
     var action = form.querySelector('select[name="action"]');
-    if (!action || action.value !== 'delete') return;
-    if (!form.querySelectorAll('input[name="d"]:checked').length) return;
-    if (!window.confirm("@{[ &html_escape($text{'confirm_delete'}) ]}")) {
+    return !!action && action.value === 'delete' &&
+      form.querySelectorAll('input[name="d"]:checked').length > 0;
+  }
+
+  // Covers a real submit event: button click, Enter, requestSubmit().
+  form.addEventListener('submit', function (event) {
+    if (confirmed || !isDelete()) return;
+    if (window.confirm(message)) {
+      confirmed = true;
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
+  // Covers themes that call form.submit() directly, which fires no submit
+  // event: take the click over, ask, then submit ourselves.
+  var button = form.querySelector('button.ui_form_end_submit');
+  if (button) {
+    button.addEventListener('click', function (event) {
+      if (confirmed || !isDelete()) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-    }
-  }, true);
+      if (!window.confirm(message)) return;
+      confirmed = true;
+      var submit = form.querySelector('input[type="submit"][name="submit"]');
+      if (submit) submit.click();
+      else form.submit();
+    }, true);
+  }
 })();
 </script>
 EOF
