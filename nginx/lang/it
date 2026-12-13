@@ -16,7 +16,7 @@ opt_enable=Attivo
 opt_disable=Disattivo
 opt_delete=Elimina
 btn_submit=Aggiorna Servers
-confirm_delete=Eliminare i server virtuali selezionati? L'operazione non puo essere annullata.
+confirm_delete=Eliminare i server virtuali selezionati? L'operazione non può essere annullata.
 
 status_enabled=Attivato
 status_disabled=Disattivato

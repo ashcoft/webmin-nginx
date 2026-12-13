@@ -92,7 +92,10 @@ print ui_tabs_start_tab('mode', 'existing');
   var holder = document.getElementById('nginx-confirm-delete');
   var message = holder ? holder.getAttribute('data-message') :
     'Delete the selected virtual servers?';
-  var confirmed = false;
+  // One-shot: set only for the submit we trigger ourselves after confirming.
+  // It is cleared as soon as it is used, and on page restore, so a Back
+  // navigation can never leave later deletions unconfirmed.
+  var allow = false;
 
   function isDelete() {
     var action = form.querySelector('select[name="action"]');
@@ -102,13 +105,15 @@ print ui_tabs_start_tab('mode', 'existing');
 
   // Covers a real submit event: button click, Enter, requestSubmit().
   form.addEventListener('submit', function (event) {
-    if (confirmed || !isDelete()) return;
-    if (window.confirm(message)) {
-      confirmed = true;
+    if (allow) {
+      allow = false;
       return;
     }
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    if (!isDelete()) return;
+    if (!window.confirm(message)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
   }, true);
 
   // Covers themes that call form.submit() directly, which fires no submit
@@ -116,16 +121,20 @@ print ui_tabs_start_tab('mode', 'existing');
   var button = form.querySelector('button.ui_form_end_submit');
   if (button) {
     button.addEventListener('click', function (event) {
-      if (confirmed || !isDelete()) return;
+      if (allow || !isDelete()) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (!window.confirm(message)) return;
-      confirmed = true;
+      allow = true;
       var submit = form.querySelector('input[type="submit"][name="submit"]');
       if (submit) submit.click();
       else form.submit();
     }, true);
   }
+
+  window.addEventListener('pageshow', function () {
+    allow = false;
+  });
 })();
 </script>
 EOF
