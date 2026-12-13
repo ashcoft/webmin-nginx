@@ -79,22 +79,25 @@ print ui_tabs_start_tab('mode', 'existing');
   print &ui_select("action", "",
     [ ['_none', $text{'opt_select'}], ['enable', $text{'opt_enable'}], ['disable', $text{'opt_disable'}], ['delete', $text{'opt_delete'}] ]);
   print &ui_form_end([ [ "submit", $text{'btn_submit'} ] ]);
-  # The delete action is destructive and the form is submitted by the theme's
-  # own click handler. The message travels in a data attribute so a translation
-  # can never break out of the inline script.
-  print '<div id="nginx-confirm-delete" hidden data-message="'.
-        &html_escape($text{'confirm_delete'}).'"></div>';
+  # Delete is destructive. Confirmation is an inline bar rather than a modal or
+  # window.confirm: content blockers hide modal-class elements, and browsers let
+  # a user silence window.confirm permanently after a few prompts.
+  print '<div id="nginx-confirm-bar" hidden style="margin:10px 0;padding:10px 14px;'.
+        'border:1px solid #d9534f;border-radius:6px;background:#fdf2f2;'.
+        'display:flex;gap:12px;align-items:center;flex-wrap:wrap">'.
+        '<span style="font-weight:600">'.&html_escape($text{'confirm_delete'}).'</span>'.
+        '<button type="button" id="nginx-confirm-yes" class="btn btn-danger">'.
+        &html_escape($text{'confirm_yes'}).'</button>'.
+        '<button type="button" id="nginx-confirm-no" class="btn">'.
+        &html_escape($text{'confirm_no'}).'</button></div>';
   print <<'EOF';
 <script type="text/javascript">
 (function () {
   var form = document.querySelector('form[action="update_server.cgi"]');
-  if (!form) return;
-  var holder = document.getElementById('nginx-confirm-delete');
-  var message = holder ? holder.getAttribute('data-message') :
-    'Delete the selected virtual servers?';
-  // One-shot: set only for the submit we trigger ourselves after confirming.
-  // It is cleared as soon as it is used, and on page restore, so a Back
-  // navigation can never leave later deletions unconfirmed.
+  var bar = document.getElementById('nginx-confirm-bar');
+  if (!form || !bar) return;
+  var yes = document.getElementById('nginx-confirm-yes');
+  var no = document.getElementById('nginx-confirm-no');
   var allow = false;
 
   function isDelete() {
@@ -103,37 +106,44 @@ print ui_tabs_start_tab('mode', 'existing');
       form.querySelectorAll('input[name="d"]:checked').length > 0;
   }
 
-  // Covers a real submit event: button click, Enter, requestSubmit().
-  form.addEventListener('submit', function (event) {
-    if (allow) {
-      allow = false;
-      return;
-    }
-    if (!isDelete()) return;
-    if (!window.confirm(message)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
-
-  // Covers themes that call form.submit() directly, which fires no submit
-  // event: take the click over, ask, then submit ourselves.
-  var button = form.querySelector('button.ui_form_end_submit');
-  if (button) {
-    button.addEventListener('click', function (event) {
-      if (allow || !isDelete()) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (!window.confirm(message)) return;
-      allow = true;
-      var submit = form.querySelector('input[type="submit"][name="submit"]');
-      if (submit) submit.click();
-      else form.submit();
-    }, true);
+  function showBar() {
+    bar.hidden = false;
+    if (bar.scrollIntoView) bar.scrollIntoView({ block: 'center' });
   }
 
-  window.addEventListener('pageshow', function () {
-    allow = false;
+  function submitNow() {
+    allow = true;
+    var submit = form.querySelector('input[type="submit"][name="submit"]');
+    if (submit) submit.click();
+    else form.submit();
+  }
+
+  /* Intercept the styled submit button before the theme's own handler. */
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest &&
+      event.target.closest('button.ui_form_end_submit');
+    if (!button || button.closest('#nginx-confirm-bar')) return;
+    if (allow || !isDelete()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showBar();
+  }, true);
+
+  /* Belt and braces: block any other submit path until confirmed. */
+  form.addEventListener('submit', function (event) {
+    if (allow || !isDelete()) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    showBar();
+  }, true);
+
+  yes.addEventListener('click', function () {
+    bar.hidden = true;
+    submitNow();
+  });
+
+  no.addEventListener('click', function () {
+    bar.hidden = true;
   });
 })();
 </script>

@@ -42,3 +42,5 @@ start_err=Failed to start nginx
 test_err=Couldn't test nginx configuration
 
 msg_reload=Notice: Changes may not apply until NginX is reloaded. <a href="reload.cgi?redir=/nginx/">Apply Changes</a>
+confirm_yes=Delete
+confirm_no=Cancel
