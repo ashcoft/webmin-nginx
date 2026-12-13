@@ -16,6 +16,7 @@ opt_enable=Enable
 opt_disable=Disable
 opt_delete=Delete
 btn_submit=Update Servers
+confirm_delete=Delete the selected virtual servers? This cannot be undone.
 
 status_enabled=Enabled
 status_disabled=Disabled

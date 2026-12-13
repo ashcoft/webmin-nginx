@@ -79,6 +79,25 @@ print ui_tabs_start_tab('mode', 'existing');
   print &ui_select("action", "",
     [ ['_none', $text{'opt_select'}], ['enable', $text{'opt_enable'}], ['disable', $text{'opt_disable'}], ['delete', $text{'opt_delete'}] ]);
   print &ui_form_end([ [ "submit", $text{'btn_submit'} ] ]);
+  # The delete action is destructive and the form itself is submitted by the
+  # theme's own click handler, so ask for confirmation in the capture phase.
+  print <<"EOF";
+<script type="text/javascript">
+(function () {
+  var form = document.querySelector('form[action="update_server.cgi"]');
+  if (!form) return;
+  form.addEventListener('submit', function (event) {
+    var action = form.querySelector('select[name="action"]');
+    if (!action || action.value !== 'delete') return;
+    if (!form.querySelectorAll('input[name="d"]:checked').length) return;
+    if (!window.confirm("@{[ &html_escape($text{'confirm_delete'}) ]}")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+})();
+</script>
+EOF
 print ui_tabs_end_tab('mode', 'existing');
 
 print ui_tabs_start_tab('mode', 'create');
