@@ -42,3 +42,5 @@ start_err=Avvio nginx fallito
 test_err=Non e' possibile testare la configurazione di nginx
 
 msg_reload=Attenzione: I cambiamenti non saranno applicati fino al prossimo riavvio di NginX. <a href="reload.cgi?redir=/nginx/">Applica i cambiamenti</a>
+confirm_yes=Elimina
+confirm_no=Annulla
