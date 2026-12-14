@@ -84,7 +84,7 @@ print ui_tabs_start_tab('mode', 'existing');
   # a user silence window.confirm permanently after a few prompts.
   print '<div id="nginx-confirm-bar" hidden style="margin:10px 0;padding:10px 14px;'.
         'border:1px solid #d9534f;border-radius:6px;background:#fdf2f2;'.
-        'gap:12px;align-items:center;flex-wrap:wrap;display:none">'.
+        'gap:12px;align-items:center;flex-wrap:wrap;display:none;color:#1f2937">'.
         '<span style="font-weight:600">'.&html_escape($text{'confirm_delete'}).'</span>'.
         '<button type="button" id="nginx-confirm-yes" class="btn btn-danger">'.
         &html_escape($text{'confirm_yes'}).'</button>'.
