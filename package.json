@@ -10,7 +10,7 @@
     "nx": "24.2.1"
   },
   "overrides": {
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.31"
   },
   "engines": {
     "node": "^20.18.1 || >=22"
