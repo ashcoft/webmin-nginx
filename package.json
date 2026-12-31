@@ -10,7 +10,8 @@
     "nx": "24.2.1"
   },
   "overrides": {
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.31",
+    "@isaacs/nonrecursive-glob-match": "^1.1.14"
   },
   "engines": {
     "node": "^20.18.1 || >=22"
